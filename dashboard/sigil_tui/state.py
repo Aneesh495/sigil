@@ -98,7 +98,7 @@ class DashboardState:
         self.filter_query: str = ""
 
         # Rate tracking variables
-        self._last_calc_time = time.time()
+        self._last_calc_time = time.monotonic()
         self._pkts_in_window = 0
         self._bytes_in_window = 0
 
@@ -190,7 +190,8 @@ class DashboardState:
     def update_rates(self) -> None:
         """Periodic rate calculator called every tick."""
         with self._lock:
-            now = time.time()
+            # Packet timestamps use wall time; rate windows measure elapsed time.
+            now = time.monotonic()
             dt = now - self._last_calc_time
             if dt >= 1.0:
                 pps = self._pkts_in_window / dt
