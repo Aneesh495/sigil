@@ -49,8 +49,11 @@ class SigilDashboardApp:
             height, width = stdscr.getmaxyx()
             if height < 10 or width < 40:
                 stdscr.clear()
-                stdscr.addstr(0, 0, "Terminal window too small.")
+                if width > 1:
+                    stdscr.addnstr(0, 0, "Terminal window too small. Press q to quit.", width - 1)
                 stdscr.refresh()
+                if stdscr.getch() in (ord("q"), ord("Q"), 27):
+                    break
                 time.sleep(0.1)
                 continue
 
@@ -99,7 +102,7 @@ class SigilDashboardApp:
             footer = footer[:width].ljust(width)
             if has_color:
                 stdscr.attron(curses.color_pair(1))
-            stdscr.addstr(height - 1, 0, footer)
+            stdscr.addnstr(height - 1, 0, footer, width - 1)
             if has_color:
                 stdscr.attroff(curses.color_pair(1))
 
