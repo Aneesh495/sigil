@@ -179,7 +179,8 @@ class DashboardState:
                     )
 
                 flow = self.flows[fid]
-                flow.last_time = ts
+                flow.start_time = min(flow.start_time, ts)
+                flow.last_time = max(flow.last_time, ts)
                 if ep1 == flow.src_endpoint:
                     flow.packets_c2s += 1
                     flow.bytes_c2s += cap_len

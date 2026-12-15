@@ -59,6 +59,22 @@ class TestDashboardState(unittest.TestCase):
         self.assertEqual(flow.total_bytes, 192)
         self.assertAlmostEqual(flow.duration, 0.05, places=3)
 
+    def test_flow_view_preserves_the_time_span_when_events_arrive_out_of_order(self):
+        for timestamp, start, duration in ((103.0, 103.0, 0.0), (100.0, 100.0, 3.0),
+                                           (102.0, 100.0, 3.0), (105.0, 100.0, 5.0)):
+            with self.subTest(timestamp=timestamp):
+                self.state.ingest_packet({
+                    "timestamp": timestamp,
+                    "layers": [
+                        {"name": "IPv4", "src": "192.0.2.10", "dst": "192.0.2.20"},
+                        {"name": "TCP", "srcport": 12345, "dstport": 443},
+                    ],
+                })
+                flow = next(iter(self.state.flows.values()))
+                self.assertEqual(flow.start_time, start)
+                self.assertEqual(flow.duration, duration)
+                self.assertIn(f"{duration:.2f}s", render_flow_rows(self.state, 8, 120)[2])
+
     def test_sparkline_widget(self):
         # Empty
         self.assertEqual(render_sparkline([], width=5), "     ")
