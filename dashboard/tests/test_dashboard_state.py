@@ -89,6 +89,18 @@ class TestDashboardState(unittest.TestCase):
         self.assertEqual(rising[0], " ")
         self.assertEqual(rising[-1], "█")
 
+    def test_telemetry_at_narrow_width_shows_the_latest_samples(self):
+        self.state.pps_history.extend(range(35))
+        self.state.mbps_history.extend(range(35))
+        for width in (40, 50, 80):
+            with self.subTest(width=width):
+                _, packet_rate, bandwidth, *_ = render_telemetry(self.state, max_rows=20, width=width)
+                for line in (packet_rate, bandwidth):
+                    self.assertLessEqual(len(line), width)
+                    self.assertTrue(line.endswith("█]"), line)
+                self.assertIn("34.0 pps", packet_rate)
+                self.assertIn("34.000 Mbps", bandwidth)
+
     def test_hexview_widget(self):
         data = b"ABCDEFGH12345678"
         lines = format_hex_lines(data, width=16)

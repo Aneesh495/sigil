@@ -15,11 +15,16 @@ def render_telemetry(state: DashboardState, max_rows: int, width: int) -> List[s
     # Sparklines
     curr_pps = state.pps_history[-1] if state.pps_history else 0.0
     curr_mbps = state.mbps_history[-1] if state.mbps_history else 0.0
-    spark_pps = render_sparkline(state.pps_history, width=35)
-    spark_mbps = render_sparkline(state.mbps_history, width=35)
-
-    lines.append(f"  Packet Rate : {curr_pps:8.1f} pps  [{spark_pps}]")
-    lines.append(f"  Bandwidth   : {curr_mbps:8.3f} Mbps [{spark_mbps}]")
+    packet_line = f"  Packet Rate : {curr_pps:8.1f} pps"
+    bandwidth_line = f"  Bandwidth   : {curr_mbps:8.3f} Mbps"
+    # Fit the whole right-aligned history window, rather than cropping
+    # the newest samples when curses truncates a narrow viewport.
+    spark_width = min(35, width - max(len(packet_line), len(bandwidth_line)) - 4)
+    for label, samples in ((packet_line, state.pps_history), (bandwidth_line, state.mbps_history)):
+        if spark_width > 0:
+            lines.append(f"{label}  [{render_sparkline(samples, width=spark_width)}]")
+        else:
+            lines.append(label[:width])
     lines.append(f"  Cumulative  : {state.total_packets:,} packets | {state.total_bytes / (1024*1024):.2f} MB")
 
     # Protocol breakdown
