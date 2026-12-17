@@ -152,6 +152,10 @@ class DashboardState:
                 layers=layers
             )
 
+            if self.packets and len(self.packets) == self.packets.maxlen:
+                # The oldest row is about to disappear; keep surviving rows selected.
+                self.selected_index = max(0, self.selected_index - 1)
+                self.scroll_offset = max(0, self.scroll_offset - 1)
             self.packets.append(rec)
             self.total_packets += 1
             self.total_bytes += cap_len

@@ -75,6 +75,28 @@ class TestDashboardState(unittest.TestCase):
                 self.assertEqual(flow.duration, duration)
                 self.assertIn(f"{duration:.2f}s", render_flow_rows(self.state, 8, 120)[2])
 
+    def test_live_buffer_rollover_keeps_the_highlighted_packet(self):
+        state = DashboardState(max_packets=3)
+        for packet_id in (1, 2, 3):
+            state.ingest_packet({"packet_id": packet_id})
+        state.selected_index = 2
+        lines, selected = render_packet_rows(state, 2, 100)
+        self.assertEqual(lines[selected].split()[:2], [">", "3"])
+        self.assertEqual(state.scroll_offset, 1)
+
+        state.ingest_packet({"packet_id": 4})
+        lines, selected = render_packet_rows(state, 2, 100)
+        self.assertEqual(lines[selected].split()[:2], [">", "3"])
+        self.assertIn("Packet #3", render_inspector(state, 10, 80)[0])
+        self.assertEqual(state.scroll_offset, 0)
+
+        state.ingest_packet({"packet_id": 5})
+        self.assertIn("Packet #3", render_inspector(state, 10, 80)[0])
+        state.ingest_packet({"packet_id": 6})
+        lines, selected = render_packet_rows(state, 2, 100)
+        self.assertEqual(lines[selected].split()[:2], [">", "4"])
+        self.assertIn("Packet #4", render_inspector(state, 10, 80)[0])
+
     def test_sparkline_widget(self):
         # Empty
         self.assertEqual(render_sparkline([], width=5), "     ")
