@@ -97,6 +97,19 @@ class TestDashboardState(unittest.TestCase):
         self.assertEqual(lines[selected].split()[:2], [">", "4"])
         self.assertIn("Packet #4", render_inspector(state, 10, 80)[0])
 
+    def test_narrow_packet_view_clips_rows_and_keeps_selection(self):
+        self.state.ingest_packet({"packet_id": 42, "timestamp": 1.0})
+        rows, selected = render_packet_rows(self.state, max_rows=2, width=12)
+        self.assertEqual(selected, 0)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows[0]), 12)
+        self.assertTrue(rows[0].startswith("> 42"))
+
+    def test_zero_height_packet_view_has_no_selection_or_scroll_change(self):
+        self.state.ingest_packet({"packet_id": 42})
+        self.assertEqual(render_packet_rows(self.state, max_rows=0, width=80), ([], -1))
+        self.assertEqual(self.state.scroll_offset, 0)
+
     def test_sparkline_widget(self):
         # Empty
         self.assertEqual(render_sparkline([], width=5), "     ")
