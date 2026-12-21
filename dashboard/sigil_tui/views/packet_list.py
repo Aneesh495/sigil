@@ -8,9 +8,12 @@ from ..state import DashboardState, PacketRecord
 
 def render_packet_rows(state: DashboardState, max_rows: int, width: int) -> Tuple[List[str], int]:
     """Render visible packet rows and return lines with selected row index."""
+    if max_rows <= 0 or width <= 0:
+        return [], -1
+
     pkts = list(state.packets)
     if not pkts:
-        return (["  (Waiting for captured packet stream...)"], -1)
+        return (["  (Waiting for captured packet stream...)"[:width]], -1)
 
     total = len(pkts)
     sel = max(0, min(state.selected_index, total - 1))
@@ -32,9 +35,7 @@ def render_packet_rows(state: DashboardState, max_rows: int, width: int) -> Tupl
 
         prefix = "> " if i == sel else "  "
         line = f"{prefix}{pkt.packet_id:<6} {pkt.timestamp:10.4f}  {src_str:<21} -> {dst_str:<21}  {pkt.protocol:<8} {pkt.capture_length:<6}"
-        if len(line) < width:
-            line = line[:width]
-        lines.append(line)
+        lines.append(line[:width])
 
     visible_selected = sel - start_idx
     return lines, visible_selected
