@@ -27,9 +27,12 @@ def render_inspector(state: DashboardState, max_rows: int, width: int) -> List[s
     # Hex Dump
     lines.append("")
     lines.append("--- Hex & ASCII Dump ---")
-    raw_bytes = bytes.fromhex(pkt.raw_hex) if pkt.raw_hex else b""
-    hex_lines = format_hex_lines(raw_bytes, width=16)
-    for hl in hex_lines:
-        lines.append("  " + hl)
+    try:
+        raw_bytes = bytes.fromhex(pkt.raw_hex) if pkt.raw_hex else b""
+    except (ValueError, TypeError):
+        lines.append("  (invalid hexadecimal payload)")
+    else:
+        for hl in format_hex_lines(raw_bytes, width=16):
+            lines.append("  " + hl)
 
     return lines[:max_rows]
