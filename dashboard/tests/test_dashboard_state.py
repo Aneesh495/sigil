@@ -144,6 +144,20 @@ class TestDashboardState(unittest.TestCase):
         self.assertIn("41 42 43 44", lines[0])
         self.assertIn("|ABCDEFGH12345678|", lines[0])
 
+    def test_inspector_remains_usable_with_malformed_payload(self):
+        for malformed in ("abc", "gg"):
+            with self.subTest(payload=malformed):
+                state = DashboardState()
+                state.ingest_packet({"packet_id": 10, "raw_hex": malformed,
+                                     "layers": [{"name": "Ethernet"}]})
+                lines = render_inspector(state, 20, 100)
+                self.assertIn("Packet #10", lines[0])
+                self.assertIn("Ethernet", "\n".join(lines))
+                self.assertIn("invalid hexadecimal payload", "\n".join(lines))
+        state = DashboardState()
+        state.ingest_packet({"raw_hex": "4142"})
+        self.assertIn("|AB|", "\n".join(render_inspector(state, 20, 100)))
+
     def test_views_rendering(self):
         pkt = {
             "packet_id": 10,
